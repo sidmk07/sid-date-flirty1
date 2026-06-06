@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SID.ART // After Dark</title>
+    <style>
+        :root {
+            --bg-color: #050206; /* Even deeper midnight pitch black */
+            --card-bg: linear-gradient(145deg, #140d1a, #0b060f);
+            --accent-neon: #ff2a74; /* Electric hot pink/magenta */
+            --accent-glow: rgba(255, 42, 116, 0.35);
+            --text-main: #f9f6fa;
+            --text-muted: #8b7e91;
+            
+            /* Turn Colors */
+            --sid-color: #00f0ff; /* Neon Cyan for Sid */
+            --kajal-color: #ff2a74; /* Neon Pink for Kajal */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            /* Sexy radial background that acts like an ambient room light glow */
+            background-image: radial-gradient(circle at 50% 40%, rgba(42, 14, 56, 0.25) 0%, var(--bg-color) 75%);
+            color: var(--text-main);
+            height: 100vh;
+            height: 100dvh; 
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            overflow: hidden;
+            transition: background-color 1s ease, background-image 1s ease;
+            animation: pulseAmbient 8s ease-in-out infinite;
+        }
+
+        /* Ambient heartbeat pulse animation for the entire viewport */
+        @keyframes pulseAmbient {
+            0%, 100% { background-image: radial-gradient(circle at 50% 40%, rgba(42, 14, 56, 0.2) 0%, var(--bg-color) 75%); }
+            50% { background-image: radial-gradient(circle at 50% 40%, rgba(74, 16, 92, 0.35) 0%, var(--bg-color) 70%); }
+        }
+
+        header {
+            text-align: center;
+            z-index: 10;
+            margin-top: 0.5rem;
+        }
+
+        .header-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .glow-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-main);
+            text-shadow: 0 0 10px var(--accent-glow);
+            margin-top: 0.2rem;
+        }
+
+        /* TURN INDICATOR STYLE */
+        .turn-banner {
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-bottom: 1.5rem;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid transparent;
+        }
+
+        .turn-sid {
+            color: var(--sid-color);
+            background: rgba(0, 240, 255, 0.05);
+            border-color: rgba(0, 240, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.15);
+        }
+
+        .turn-kajal {
+            color: var(--kajal-color);
+            background: rgba(255, 42, 116, 0.05);
+            border-color: rgba(255, 42, 116, 0.2);
+            box-shadow: 0 0 15px rgba(255, 42, 116, 0.15);
+        }
+
+        .turn-wild {
+            color: #fff;
+            background: linear-gradient(90deg, var(--accent-neon), #9d4edd);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(255, 42, 116, 0.4);
+        }
+
+        #landing, #end-screen {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            gap: 2rem;
+        }
+
+        #end-screen { display: none; padding: 1rem; }
+
+        h2 { font-size: 2rem; font-weight: 300; line-height: 1.3; }
+
+        /* Rules Wrapper Styles */
+        .rules-container {
+            width: 100%;
+            max-width: 360px;
+            text-align: left;
+            background: rgba(20, 13, 26, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 1.5rem;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            margin: -0.5rem 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .rules-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--accent-neon);
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            text-align: center;
+        }
+
+        .rules-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .rules-list li {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: var(--text-main);
+            opacity: 0.85;
+            padding-left: 1.2rem;
+            position: relative;
+        }
+
+        .rules-list li::before {
+            content: "•";
+            color: var(--accent-neon);
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        .btn-start {
+            background-color: var(--accent-neon);
+            color: white;
+            padding: 1.2rem 3rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border: none;
+            box-shadow: 0 0 25px var(--accent-glow);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-start:active {
+            transform: scale(0.96);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        #game-ui {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            justify-content: space-between;
+            flex-grow: 1;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 400px;
+            margin: auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            width: 100%;
+            min-height: 350px;
+            border-radius: 32px;
+            padding: 2.5rem 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.5s ease, box-shadow 0.8s ease;
+        }
+
+        .card.compliment {
+            border: 1px solid var(--accent-neon);
+            background: linear-gradient(145deg, #230815 0%, #0d0712 100%);
+            box-shadow: 0 0 30px rgba(255, 42, 116, 0.25), 0 25px 50px rgba(0, 0, 0, 0.7);
+        }
+
+        .card.fade-out { opacity: 0; transform: translateY(-15px) scale(0.97); }
+        .card.fade-in { opacity: 0; transform: translateY(15px) scale(0.97); }
+
+        .prompt { 
+            font-size: 1.4rem; 
+            line-height: 1.55; 
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        /* Puns / Innuendos Highlights */
+        .highlight { 
+            color: var(--accent-neon); 
+            font-weight: 600;
+            text-shadow: 0 0 10px rgba(255, 42, 116, 0.55);
+        }
+
+        .nav-controls {
+            width: 100%;
+            max-width: 400px;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn-prev {
+            background-color: rgba(255, 255, 255, 0.03);
+            color: var(--text-muted);
+            padding: 1rem;
+            border-radius: 18px;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.2s ease;
+        }
+
+        .btn-prev:active {
+            transform: scale(0.95);
+            background-color: rgba(255, 255, 255, 0.06);
+        }
+
+        .btn-next {
+            background: var(--text-main);
+            color: var(--bg-color);
+            padding: 1rem;
+            border-radius: 18px;
+            font-size: 1rem;
+            font-weight: 700;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .btn-next:active {
+            transform: scale(0.97);
+            opacity: 0.95;
+        }
+
+        .progress {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.1em;
+            opacity: 0.5;
+        }
+
+        /* Star Rating Module Component overrides */
+        .stars {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin: 1.5rem 0;
+        }
+        .star {
+            font-size: 2.7rem;
+            color: rgba(255, 255, 255, 0.08);
+            cursor: pointer;
+            transition: transform 0.2s, color 0.2s;
+        }
+        .star:active { transform: scale(1.15); }
+        .star.selected { color: #ffb703; text-shadow: 0 0 15px rgba(255, 183, 3, 0.6); }
+
+        @media (max-height: 720px) {
+            .card { min-height: 290px; padding: 1.8rem; }
+            .prompt { font-size: 1.2rem; }
+            h2 { font-size: 1.6rem; }
+            .star { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body id="body">
+
+    <header>
+        <div class="header-title">Kajal & Siddharth</div>
+        <div class="glow-title">After Dark</div>
+    </header>
+
+    <div id="landing">
+        <div class="rules-container">
+            <div class="rules-title">Rules of Play</div>
+            <ul class="rules-list">
+                <li>Hope you both have kissed each other already.</li>
+                <li>One reads the question, both answer about each other.</li>
+                <li>Remember, you need to answer about your partner, not yourself!</li>
+                <li>Check Rule 1.</li>
+            </ul>
+        </div>
+        <h2>Ready to heat things up?</h2>
+        <button class="btn-start" onclick="startGame()">Let's Begin</button>
+    </div>
+
+    <div id="game-ui">
+        <div class="game-container">
+            <center>
+                <div class="turn-banner" id="turn-indicator">Siddharth's Turn</div>
+            </center>
+            <div class="card" id="card">
+                <div class="prompt" id="prompt">Loading dynamic questions...</div>
+            </div>
+        </div>
+        <div class="controls-wrapper">
+            <div class="progress" id="progress">1 / 10</div>
+            <div class="nav-controls">
+                <button class="btn-prev" id="prev-btn">Back</button>
+                <button class="btn-next" id="next-btn">Next Question</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="end-screen">
+        <div id="feedback-phase">
+            <h2>The game might be over...<br><span style="color:var(--accent-neon); font-size: 1.3rem;">But the night is officially young.</span></h2>
+            <div style="margin-top: 1.5rem;">
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 5px;">(Feedback give mam)</p>
+                <div class="stars" id="star-rating">
+                    <span class="star" data-value="1">★</span>
+                    <span class="star" data-value="2">★</span>
+                    <span class="star" data-value="3">★</span>
+                    <span class="star" data-value="4">★</span>
+                    <span class="star" data-value="5">★</span>
+                </div>
+                <button class="btn-start" id="submit-feedback" style="display:none; padding: 0.6rem 2rem; font-size: 0.9rem; margin: auto;" onclick="submitFeedback()">Submit Feedback</button>
+            </div>
+        </div>
+        <div id="final-command" style="display:none;">
+            <h2 id="kiss-instruction"></h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 1rem;">Time to lock your phones. 😉🔥</p>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // Phase 1: Flirty Warmup
+            { reader: "Siddharth", text: "What is the single most attractive piece of clothing I wear that instantly <span class='highlight'>turns you on</span>?", isWildcard: false, intensity: "low" },
+            { reader: "Kajal", text: "If my bedroom energy was a music genre, what would it be? (Smooth Jazz, Pop, EDM, or <span class='highlight'>Heavy Metal</span>?)", isWildcard: false, intensity: "low" },
+            
+            // WILDCARD 1
+            { reader: "Wildcard", text: "⚡ <span class='highlight'>TIMEOUT</span> ⚡<br><br>Siddharth, look Kajal directly in the eyes for 10 seconds without laughing or breaking eye contact. <br><br>Loser takes a penalty sip.", isWildcard: true, intensity: "medium" },
+            
+            { reader: "Siddharth", text: "What is a subtle physical habit or look of mine that secretly makes your <span class='highlight'>heart race</span>?", isWildcard: false, intensity: "low" },
+            { reader: "Kajal", text: "If we had to get caught being a little adventurous in public, what is the most likely <span class='highlight'>climax location</span>?", isWildcard: false, intensity: "medium" },
+            
+            // WILDCARD 2
+            { reader: "Wildcard", text: "🔥 <span class='highlight'>DRINKING ROADBLOCK</span> 🔥<br><br>Both of you must stop and take a generous shot or sip of your drinks right now before proceeding.", isWildcard: true, intensity: "medium" },
+            
+            // Phase 2: Sexual Compatibility & Exploration
+            { reader: "Siddharth", text: "Which sweet spot on my body do you love to touch, but we haven't <span class='highlight'>explored deep enough</span> yet?", isWildcard: false, intensity: "medium" },
+            { reader: "Kajal", text: "What bedroom mood do you prefer us in? High-energy, deeply passionate, or completely <span class='highlight'>rough and wild</span>?", isWildcard: false, intensity: "high" },
+            { reader: "Siddharth", text: "What part of my body do you think I am most sensitive or <span class='highlight'>receptive to your touch</span>?", isWildcard: false, intensity: "medium" },
+            
+            // WILDCARD 3
+            { reader: "Wildcard", text: "💋 <span class='highlight'>INTERMISSION PENALTY</span> 💋<br><br>Whoever is currently tracking further behind on their drink owes the other a deep 5-second kiss.", isWildcard: true, intensity: "high" },
+            
+            { reader: "Kajal", text: "If our bedroom compatibility was given a movie rating status, would it be PG-13, R, or strictly <span class='highlight'>Unrated/NC-17</span>?", isWildcard: false, intensity: "medium" },
+            { reader: "Siddharth", text: "If you could unlock a specific superpower just for our bed, would you choose mind-reading, <span class='highlight'>infinite stamina</span>, or ultimate flexibility?", isWildcard: false, intensity: "high" },
+            
+            // Phase 3: Kinks & After-Dark Execution
+            { reader: "Kajal", text: "What is a dirty fantasy you've visualised about us trying, but haven't actually <span class='highlight'>uttered out loud</span> yet?", isWildcard: false, intensity: "high" },
+            { reader: "Siddharth", text: "Pick our flavor profile for tonight: Blindfolds, silk ties, or <span class='highlight'>melting ice cubes</span>?", isWildcard: false, intensity: "high" },
+            { reader: "Kajal", text: "If you could control or direct me entirely in the bedroom for just <span class='highlight'>one execution scenario</span>, what's your first order?", isWildcard: false, intensity: "high" },
+            { reader: "Kajal", text: "Rate our current bedroom tension out of 10. If it's a 10, how many minutes until we <span class='highlight'>break the scale</span> tonight?", isWildcard: false, intensity: "high" }
+        ];
+
+        let currentIndex = 0;
+        let selectedStars = 0;
+
+        const bodyEl = document.getElementById('body');
+        const landingEl = document.getElementById('landing');
+        const gameUiEl = document.getElementById('game-ui');
+        const endScreenEl = document.getElementById('end-screen');
+        const cardEl = document.getElementById('card');
+        const turnIndEl = document.getElementById('turn-indicator');
+        const promptEl = document.getElementById('prompt');
+        const progressEl = document.getElementById('progress');
+        const nextBtn = document.getElementById('next-btn');
+
+        function startGame() {
+            landingEl.style.display = 'none';
+            gameUiEl.style.display = 'flex';
+            updateUI(true);
+        }
+
+        function updateUI(immediate = false) {
+            if (immediate) { setCardContent(); return; }
+
+            cardEl.classList.add('fade-out');
+            setTimeout(() => {
+                setCardContent();
+                cardEl.classList.remove('fade-out');
+                cardEl.classList.add('fade-in');
+                setTimeout(() => cardEl.classList.remove('fade-in'), 50);
+            }, 400);
+        }
+
+        function setCardContent() {
+            const q = questions[currentIndex];
+            promptEl.innerHTML = q.text;
+            progressEl.textContent = `${currentIndex + 1} / ${questions.length}`;
+            
+            // Dynamic shadow elevation based on phase intensity
+            if (q.intensity === "low") {
+                cardEl.style.boxShadow = "0 25px 50px rgba(0, 0, 0, 0.7), 0 0 15px rgba(255, 42, 116, 0.05)";
+            } else if (q.intensity === "medium") {
+                cardEl.style.boxShadow = "0 25px 50px rgba(0, 0, 0, 0.7), 0 0 25px rgba(255, 42, 116, 0.15)";
+            } else if (q.intensity === "high") {
+                cardEl.style.boxShadow = "0 25px 50px rgba(0, 0, 0, 0.7), 0 0 40px rgba(255, 42, 116, 0.3)";
+            }
+
+            if (q.isWildcard) {
+                cardEl.classList.add('compliment');
+                turnIndEl.textContent = "Wildcard Task";
+                turnIndEl.className = "turn-banner turn-wild";
+            } else {
+                cardEl.classList.remove('compliment');
+                if (q.reader === "Siddharth") {
+                    turnIndEl.textContent = "Siddharth Reads";
+                    turnIndEl.className = "turn-banner turn-sid";
+                } else {
+                    turnIndEl.textContent = "Kajal Reads";
+                    turnIndEl.className = "turn-banner turn-kajal";
+                }
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (currentIndex < questions.length - 1) {
+                currentIndex++;
+                updateUI();
+            } else {
+                gameUiEl.style.display = 'none';
+                endScreenEl.style.display = 'flex';
+                // Reset body to solid pitch black background for rating overview phase
+                bodyEl.style.backgroundImage = "none";
+                bodyEl.style.backgroundColor = "#050206";
+            }
+        });
+
+        document.getElementById('prev-btn').addEventListener('click', () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateUI();
+            }
+        });
+
+        const stars = document.querySelectorAll('.star');
+        const submitBtn = document.getElementById('submit-feedback');
+
+        stars.forEach(star => {
+            star.addEventListener('click', () => {
+                selectedStars = star.getAttribute('data-value');
+                stars.forEach(s => {
+                    s.classList.toggle('selected', s.getAttribute('data-value') <= selectedStars);
+                });
+                submitBtn.style.display = 'block';
+            });
+        });
+
+        function submitFeedback() {
+            document.getElementById('feedback-phase').style.display = 'none';
+            const final = document.getElementById('final-command');
+            const instruction = document.getElementById('kiss-instruction');
+            final.style.display = 'block';
+            
+            instruction.innerHTML = `Evaluation Complete.<br>Now Kiss Sid <span style="color:var(--accent-neon); font-weight:800;">${selectedStars * 2}</span> times to confirm receipt!`;
+            bodyEl.style.backgroundColor = "#1a040e"; 
+        }
+    </script>
+</body>
+</html>
